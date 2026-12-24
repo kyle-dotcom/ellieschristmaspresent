@@ -266,7 +266,12 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
 const WORDS = {
   title: ['merry christmas,', 'ellie'],
   titleSecret: 'or should i say one nip ellie',
-  hello: ['hi, it’s casper', 'you two said no spending, so i got made instead. tap a tree.'],
+  // casper says these one after another, then waits for a tree
+  hello: [
+    { mood: 'hi',   title: 'hi ellie, it’s casper',  text: 'i know we said no spending this month...' },
+    { mood: 'kind', title: 'so i made you this',     text: 'to show you how much i appreciate you.' },
+    { mood: 'hi',   title: 'every tree is a reason', text: 'tap one to light it up.' },
+  ],
   notes: [
     { mood: 'buster', title: 'you’re funny',         text: 'two words: mega\u00a0buster. still funny.' },
     { mood: 'calm',   title: 'you calm me down',     text: 'when i was properly scared, you stayed and talked to me for hours.' },
@@ -506,6 +511,19 @@ const speak = async (title, text) => {
   say.classList.add('on');
 };
 
+let nextLine = null; // tapping casper during the intro skips ahead
+const intro = async () => {
+  for (const [k, line] of WORDS.hello.entries()) {
+    act(line.mood);
+    speak(line.title, line.text);
+    const mine = turn;
+    if (k === WORDS.hello.length - 1) return;
+    await Promise.race([wait(3600), new Promise(r => nextLine = r)]);
+    nextLine = null;
+    if (mine !== turn || over) return;
+  }
+};
+
 const open = async () => {
   if (stage.classList.contains('open')) return;
   stage.classList.add('open');
@@ -518,11 +536,12 @@ const open = async () => {
   $('env').hidden = $('envBack').hidden = $('hello').hidden = $('hint').hidden = true;
   [casper, $('bus'), ...flowers].forEach(e => e.tabIndex = 0);
   ready = true;
-  speak(...WORDS.hello);
+  intro();
 };
 
 const tap = async i => {
   if (!ready || over) return;
+  nextLine = null;
   const n = WORDS.notes[i];
   sfx.bloom([...seen].includes(i) ? i : seen.size);
   flowers[i].classList.add('on');
@@ -597,6 +616,7 @@ const secret = async (name, face, ms) => {
 };
 casper.onclick = async () => {
   if (!ready || over) return;
+  if (nextLine) return nextLine();
   if (boos >= WORDS.boos.length) { boos = 0; return secret('casper', 'secret', 6000); }
   act('boo', home());
   sfx.boo();
@@ -607,7 +627,7 @@ casper.onclick = async () => {
   if (mine === turn && !over) act('hi', home());
 };
 $('bus').onclick = () => {
-  if (!ready || over) return;
+  if (!ready || over || nextLine) return;
   sfx.honk();
   if (!calm) $('bus').firstElementChild.animate([0, -10, 0, -6, 0].map(y => ({ transform: `translateY(${y}px)` })), 600);
   secret('bus', 'funny', 3000);
