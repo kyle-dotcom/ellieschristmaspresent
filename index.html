@@ -81,11 +81,12 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
 .ghost .look{transition:transform .25s}
 .ghost .sheet{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 .ghost .m{display:none}
-.ghost[data-mood=hi] .m-hi,.ghost[data-mood=funny] .m-funny,.ghost[data-mood=calm] .m-calm,.ghost[data-mood=kind] .m-kind,
+.ghost[data-mood=hi] .m-hi,.ghost:is([data-mood=funny],[data-mood=buster]) .m-funny,.ghost[data-mood=buster] .m-buster,.ghost[data-mood=calm] .m-calm,.ghost[data-mood=kind] .m-kind,
 .ghost[data-mood=feel] .m-feel,.ghost[data-mood=mature] .m-mature,.ghost[data-mood=care] .m-care,.ghost[data-mood=win] .m-win,.ghost[data-mood=boo] .m-boo,.ghost[data-mood=glide] .m-glide,.ghost[data-mood=secret] .m-secret{display:block}
 .ghost[data-mood=hi]{--r:0deg}
 .ghost[data-mood=hi] .r{animation:wave .7s ease-in-out infinite alternate}
-.ghost[data-mood=funny]{--l:-50deg;--r:-50deg;animation:giggle .22s linear infinite alternate}
+.ghost[data-mood=buster] .r{display:none}
+.ghost:is([data-mood=funny],[data-mood=buster]){--l:-50deg;--r:-50deg;animation:giggle .22s linear infinite alternate}
 .ghost[data-mood=calm]{--l:-40deg;--r:-55deg;animation:breathe 4s ease-in-out infinite alternate;transform-origin:50% 90%}
 .ghost[data-mood=kind]{--l:-78deg;--r:-78deg}
 .ghost[data-mood=feel]{--l:-72deg;--r:0deg;transform:rotate(-7deg)}
@@ -118,7 +119,7 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
 .flower.on .tree{animation:none}
 .flower.on .light,.flower.on .star{transform:none}
 .flower.on .glow{opacity:1}
-.flower.on .light circle{animation:glint 1.1s infinite alternate}
+.flower.on .light>circle{animation:glint 1.1s infinite alternate}
 
 /* supply drop */
 #drop{z-index:7;left:78%;bottom:34%;width:min(118px,28%);transform:translate(-50%,-110vh);transition:transform 2.6s cubic-bezier(.2,.7,.3,1)}
@@ -173,7 +174,7 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
 @keyframes pop{from{transform:scale(0) rotate(-8deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
-@media(max-height:700px){:root{--gw:min(190px,21vh)}#end{font-size:17px}#end h2{font-size:44px;margin-bottom:4px}#end p{margin-bottom:4px}}
+@media(max-height:700px){:root{--gw:min(190px,21vh)}#say{font-size:17px;padding:12px 14px 9px}#say b{font-size:23px;margin-bottom:2px}#end{font-size:17px}#end h2{font-size:44px;margin-bottom:4px}#end p{margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.bus{left:22%}.petal{display:none}}
 </style>
 </head>
@@ -267,12 +268,12 @@ const WORDS = {
   titleSecret: 'or should i say one nip ellie',
   hello: ['hi, it’s casper', 'you two said no spending, so i got made instead. tap a tree.'],
   notes: [
-    { mood: 'funny',  title: 'you’re funny',            text: 'like actually laughing at my phone funny.' },
-    { mood: 'calm',   title: 'you’re so calm',          text: 'everything feels a bit quieter when i’m talking to you.' },
-    { mood: 'kind',   title: 'you’re kind',             text: 'and you never make a big thing of it.' },
-    { mood: 'feel',   title: 'you get how people feel', text: 'i don’t have to overexplain anything with you.' },
-    { mood: 'mature', title: 'you’re really mature',    text: 'well, one of us had to be.' },
-    { mood: 'care',   title: 'you look after me',       text: 'i notice it every time, even when i don’t say it.' },
+    { mood: 'buster', title: 'you’re funny',         text: 'two words: mega\u00a0buster. still funny.' },
+    { mood: 'calm',   title: 'you calm me down',     text: 'when i was properly scared, you stayed and talked to me for hours.' },
+    { mood: 'kind',   title: 'you’re kind',          text: 'you always check in on me, even when nothing seems wrong.' },
+    { mood: 'feel',   title: 'you just get it',      text: 'i told you something honest about me, and you just understood.' },
+    { mood: 'mature', title: 'you’re really mature', text: 'you’re so much better at communication than me. i’m taking notes.' },
+    { mood: 'care',   title: 'you look after me',    text: 'you sat down and made a meal plan with me when i was tearing myself up about it.' },
   ],
   // one per tap on Casper. after the last one, his secret comes out
   boos: ['boo.', 'did i scare you?', 'ok that tickles', 'you again?', 'still me', 'the trees are down there', 'what are you looking for?', 'there’s nothing under here', 'i mean it. stop tapping'],
@@ -328,7 +329,10 @@ const ghost = (id, start) => `<svg class="ghost" id="${id}" data-mood="${start}"
   <g fill="var(--ghost)" stroke="var(--shade)" stroke-width="3" stroke-linejoin="round">
     <g transform="translate(36 132)"><path class="arm l" d="${ARM}"/></g>
     <g transform="translate(164 132) scale(-1 1)"><path class="arm r" d="${ARM}"/></g>
-  </g></g>
+  </g>
+  ${mood('buster', '<g transform="translate(150 146) rotate(-32)"><rect x="-6" y="-19" width="58" height="38" rx="17" fill="#3a86c8"/><path d="M-4 6h56v-1 0a14 14 0 0 1-14 14H11A17 17 0 0 1-4 6Z" fill="#2a669c"/><rect x="40" y="-22" width="17" height="44" rx="8" fill="#8fd0ea"/><path d="M40 8h17v6a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8Z" fill="#5fb0d6"/><g class="beat"><circle cx="72" cy="0" r="13" fill="#ffd166"/><circle cx="72" cy="0" r="6.5" fill="#fffaf0"/></g></g>')}
+  ${id === 'g1' ? mood('care', '<g transform="translate(16 168) rotate(-10)"><rect x="-24" y="-30" width="48" height="60" rx="6" fill="#a8693f"/><rect x="-19" y="-24" width="38" height="49" rx="3" fill="#fffaf0"/><rect x="-10" y="-35" width="20" height="11" rx="4" fill="#ffd166"/><path d="M-13-12l4 4 6-7M-13 2l4 4 6-7M-13 16l4 4 6-7" fill="none" stroke="#2f7d62" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3-10h11M3 4h11M3 18h8" stroke="#c3dcea" stroke-width="4" stroke-linecap="round"/></g>') : ''}
+  </g>
 </svg>`;
 $('body').innerHTML = ghost('g1', 'hi') + `<span id="pal">${ghost('g2', 'care')}</span>`;
 $('gbody').innerHTML = ghost('g3', 'glide');
@@ -367,6 +371,7 @@ const SCALE = [72, 74, 77, 79, 81, 84, 86, 89, 91, 93];
 const sfx = {
   open:   () => [65, 69, 72, 77].forEach((m, i) => note(m, i * .09, .6, .16)),
   bloom:  n => { note(60, 0, .12, .16, 'sine', 84); note(SCALE[n], .08, .9, .2); note(SCALE[n] + 12, .16, .7, .07, 'sine'); },
+  zap:    () => { note(65, 0, .35, .05, 'square', 89); note(89, .36, .3, .06, 'square', 53); },
   boo:    () => note(70, 0, .4, .2, 'sine', 55),
   honk:   () => [0, .2].forEach(t => { note(65, t, .15, .06, 'square'); note(69, t, .15, .06, 'square'); }),
   secret: () => [77, 81, 84, 88, 89].forEach((m, i) => note(m, .1 + i * .07, .5, .13, 'sine')),
@@ -417,13 +422,13 @@ $('mute').onclick = () => {
 document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
 
 /* ---------- trees ---------- */
-const KINDS = [ // left %, bottom %, size, light colours
-  [15, 15, .92, ['#ffd166', '#fff6d8', '#ffb347']],
-  [45, 17, .9,  ['#ff6f5e', '#ffd166', '#ff6f5e']],
-  [77, 15, .92, ['#ffffff', '#a9e4ff', '#ffffff']],
-  [29, 4,  1.05, ['#7fd6ff', '#ffffff', '#4fb0f0']],
-  [61, 5,  1.05, ['#ffa8c5', '#fff0f5', '#ff7fa8']],
-  [89, 3,  1.05, ['#ff6f5e', '#ffd166', '#7fd6ff']],
+const KINDS = [ // left %, bottom %, size, light colours, decorations
+  [15, 15, .92, ['#ffd166', '#fff6d8', '#ffb347'], ['buster', 'shot']],
+  [45, 17, .9,  ['#ff6f5e', '#ffd166', '#ff6f5e'], ['chat', 'clock']],
+  [77, 15, .92, ['#ffffff', '#a9e4ff', '#ffffff'], ['phone', 'love']],
+  [29, 4,  1.05, ['#7fd6ff', '#ffffff', '#4fb0f0'], ['hearts', 'love']],
+  [61, 5,  1.05, ['#ffa8c5', '#fff0f5', '#ff7fa8'], ['letter', 'can']],
+  [89, 3,  1.05, ['#ff6f5e', '#ffd166', '#7fd6ff'], ['apple', 'carrot', 'list']],
 ];
 const tier = (y, w, h) => {
   const right = `Q${50 + w * .35} ${y + h * .7} ${50 + w} ${y + h}`;
@@ -432,9 +437,26 @@ const tier = (y, w, h) => {
     <path d="M${50 - w} ${y + h}Q50 ${y + h + 10} ${50 + w} ${y + h}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
 };
 const STAR = 'M50 2l4.2 9.2 10 1.1-7.5 6.7 2.1 9.9L50 23.9l-8.8 5 2.1-9.9-7.5-6.7 10-1.1Z';
-const LIGHTS = [[40, 42], [56, 48], [31, 70], [48, 74], [66, 70], [23, 103], [40, 108], [59, 108], [76, 103]];
+/* little decorations, one set per memory, drawn around 0,0 */
+const heart = (c, x = 0, k = .3) => `<path d="${HEART}" fill="${c}" transform="translate(${x} 1) scale(${k})"/>`;
+const TOYS = {
+  buster: '<rect x="-12" y="-6" width="16" height="12" rx="5" fill="#4b9be0"/><rect x="1" y="-7.5" width="6" height="15" rx="3" fill="#bfe8fa"/><circle cx="12" cy="0" r="4" fill="#ffd166"/>',
+  shot:   '<circle r="7.5" fill="#ffd166"/><circle r="3.8" fill="#fffaf0"/>',
+  chat:   '<path d="M-8-8H8a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H0l-6 5V5h-2a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" fill="#fffaf0"/><path d="M-6-1.5h.1M0-1.5h.1M6-1.5h.1" stroke="#d8433b" stroke-width="3.6" stroke-linecap="round"/>',
+  clock:  '<circle r="9" fill="#ffd166"/><circle r="6.5" fill="#fffaf0"/><path d="M0-4V0l3 2" fill="none" stroke="#1c3247" stroke-width="2" stroke-linecap="round"/>',
+  phone:  `<rect x="-7" y="-11" width="14" height="22" rx="3.5" fill="#1c3247"/><rect x="-5" y="-8.5" width="10" height="16" rx="1.5" fill="#a9e4ff"/>${heart('#d8433b', 0, .12)}`,
+  love:   heart('#ff6f5e'),
+  hearts: heart('#7fd6ff', -5, .24) + heart('#ff8fb0', 5, .24),
+  letter: '<rect x="-11" y="-8" width="22" height="16" rx="2.5" fill="#fffaf0"/><path d="M-10-7L0 2 10-7" fill="none" stroke="#ec7f9f" stroke-width="2.2" stroke-linejoin="round"/>',
+  can:    '<rect x="-7" y="-8" width="14" height="16" rx="3" fill="#ffd166"/><path d="M-7-3H7M-7 3H7" stroke="#f0a94b" stroke-width="2"/>',
+  apple:  '<path d="M0-5C-5-9-11-5-9 2-8 8-3 10 0 8 3 10 8 8 9 2 11-5 5-9 0-5Z" fill="#ff5f4e"/><path d="M0-5q0-4 3-6" fill="none" stroke="#8a5a3c" stroke-width="2.2" stroke-linecap="round"/><path d="M2-7q5-4 7 0-4 3-7 0Z" fill="#b5e08a"/>',
+  carrot: '<g transform="rotate(35)"><path d="M-5-5Q0-9 5-5L1 11q-1 2-2 0Z" fill="#ff9a3d"/><path d="M0-6l-5-6M0-6v-7M0-6l5-6" stroke="#b5e08a" stroke-width="2.6" stroke-linecap="round"/></g>',
+  list:   '<rect x="-8" y="-10" width="16" height="20" rx="2.5" fill="#fffaf0"/><path d="M-5-4l2 2 3-4M-5 3l2 2 3-4M3-3h2M3 4h2" fill="none" stroke="#2f7d62" stroke-width="2" stroke-linecap="round"/>',
+};
+const SPOTS = [[50, 46], [35, 71], [64, 75], [27, 104], [51, 110], [75, 105]];
+const LIGHTS = [[41, 60], [59, 60], [50, 74], [39, 92], [62, 93], [39, 108], [63, 108]];
 const seen = new Set();
-const flowers = KINDS.map(([x, y, s, lights], i) => {
+const flowers = KINDS.map(([x, y, s, lights, toys], i) => {
   const f = document.createElement('button');
   f.className = 'flower';
   f.setAttribute('aria-label', `Tree ${i + 1} of ${KINDS.length}`);
@@ -446,7 +468,8 @@ const flowers = KINDS.map(([x, y, s, lights], i) => {
     <g class="tree" style="animation-delay:-${i * .43}s"><path d="M43 112h14v26H43z" fill="#8a5a3c"/>${tier(62, 40, 54)}${tier(40, 33, 42)}${tier(18, 25, 34)}
     <path d="${STAR}" fill="#c3dcea"/></g>
     <path class="star" d="${STAR}" fill="#ffd166"/>
-    ${LIGHTS.map(([cx, cy], k) => `<g class="light" style="transition-delay:${k * 60}ms"><circle cx="${cx}" cy="${cy}" r="5" fill="${lights[k % 3]}" style="animation-delay:-${k * .37}s"/></g>`).join('')}</svg>`;
+    ${LIGHTS.map(([cx, cy], k) => `<g class="light" style="transition-delay:${k * 60}ms"><circle cx="${cx}" cy="${cy}" r="3.2" fill="${lights[k % 3]}" style="animation-delay:-${k * .37}s"/></g>`).join('')}
+    ${SPOTS.map(([cx, cy], k) => `<g class="light" style="transition-delay:${200 + k * 90}ms"><g transform="translate(${cx} ${cy})">${TOYS[toys[k % toys.length]]}</g></g>`).join('')}</svg>`;
   f.onclick = () => tap(i);
   stage.append(f);
   return f;
@@ -508,6 +531,7 @@ const tap = async i => {
   const done = seen.size === flowers.length;
   $('moon').disabled = seen.size < 3;
   root.style.setProperty('--p', seen.size / flowers.length);
+  if (n.mood === 'buster') sfx.zap();
   act(n.mood, n.mood === 'care' || done ? -14 : (KINDS[i][0] - 50) * .3);
   speak(n.title, n.text);
   if (done && drop.hidden) {
