@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas Ellie</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17405c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#1c3247; --paper:#fffaf0; --ghost:#fff; --shade:#c3dcea;
+  --coral:#ef6f53; --butter:#ffd166; --deep:#17405c;
+  --p:0;                                   /* 0 = dusk, 1 = night */
+  --gw:min(190px,25vh);                    /* Casper's width */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:500 19px/1.35 Grandstander,"Chalkboard SE","Segoe Print",sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--butter);outline-offset:4px;border-radius:16px}
+svg{display:block;overflow:visible}
+[hidden]{display:none!important}
+
+#world{position:relative;height:100%;min-height:560px;overflow:hidden}
+#world>*{position:absolute}
+#stage{inset:0;width:min(100%,520px);margin-inline:auto}
+#stage{pointer-events:none}
+#stage>*{position:absolute;pointer-events:auto}
+#stage>:is(#hello,#hint,#say,#end){pointer-events:none}
+
+/* sky */
+.sky{inset:0;background:linear-gradient(#17405c 0%,#3d7f8f 38%,#f6c79b 72%)}
+.night{inset:0;background:linear-gradient(#0c1838 0%,#1d3566 55%,#4a5c94 80%);opacity:var(--p);transition:opacity 1.6s}
+.stars{inset:0;opacity:var(--p);transition:opacity 1.6s}
+.stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6d8;animation:twinkle 3s infinite alternate}
+.sun{left:50%;bottom:20%;width:min(88vw,470px,48vh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffb469,var(--coral));transform:translate(-50%,calc(var(--p)*115%));transition:transform 1.8s cubic-bezier(.4,0,.2,1)}
+.bus{top:9%;left:0;width:74px;animation:drift 46s linear infinite;transition:opacity .6s}
+.bus svg{width:100%}
+.moon{top:12px;right:14px;width:62px;height:62px;opacity:var(--p);transform:translateY(calc((1 - var(--p))*60px));transition:opacity 1.6s,transform 1.8s}
+.moon:disabled{cursor:default}
+.hills{inset:auto 0 0;width:100%;height:44%;pointer-events:none}
+.hills g{opacity:var(--p);transition:opacity 1.6s}
+#snow{inset:0;transition:opacity 1s;z-index:5;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;animation:snow linear infinite}
+#mute{z-index:30;top:10px;left:10px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#0c183866;color:#fff}
+#mute svg{width:24px}
+#mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
+
+/* opening */
+#hello{left:16px;right:16px;top:11%;text-align:center;color:#fff;transition:opacity .5s,transform .5s}
+h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
+#hint{left:0;right:0;bottom:15%;text-align:center;color:var(--ink);font-weight:700;font-size:20px;transition:opacity .4s}
+.env{left:50%;bottom:33%;width:min(280px,38vh);aspect-ratio:300/200;margin-left:calc(min(280px,38vh)/-2)}
+.env svg{width:100%;height:100%}
+#env{z-index:6;animation:wobble 3.2s infinite}
+#envBack{z-index:3}
+#flap{transform-origin:150px 50px;transition:transform .7s cubic-bezier(.2,.8,.4,1),opacity .3s .35s}
+.open #env{animation:none;pointer-events:none}
+.open #flap{transform:translate(70px,-190px) rotate(38deg);opacity:0}
+.open #hint{opacity:0}
+.open #hello{opacity:0;transform:translateY(-20px)}
+.out .env{transform:translateY(90vh) rotate(-14deg);transition:transform 1.1s cubic-bezier(.6,-.2,.8,.5)}
+
+/* Casper */
+#casper{z-index:4;left:50%;bottom:33%;width:var(--gw);margin-left:calc(var(--gw)/-2);opacity:0;transform:translateY(-8%) scale(.5);transform-origin:50% 100%;transition:transform 1s cubic-bezier(.3,1.35,.5,1),opacity .25s}
+.open #casper{opacity:1;transition-delay:.45s}
+.out #casper{transform:translateX(var(--x,0));transition-delay:0s}
+.bob{display:block;width:100%;animation:bob 3.4s ease-in-out infinite alternate}
+.ghost{width:100%}
+.ghost .arm{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.ghost .l{transform:rotate(var(--l,0deg))}
+.ghost .r{transform:rotate(var(--r,0deg))}
+.ghost .lids{transform-origin:100px 92px;animation:blink 4.6s infinite}
+.ghost .look{transition:transform .25s}
+.ghost .sheet{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.ghost .m{display:none}
+.ghost[data-mood=hi] .m-hi,.ghost[data-mood=funny] .m-funny,.ghost[data-mood=calm] .m-calm,.ghost[data-mood=kind] .m-kind,
+.ghost[data-mood=feel] .m-feel,.ghost[data-mood=mature] .m-mature,.ghost[data-mood=care] .m-care,.ghost[data-mood=win] .m-win,.ghost[data-mood=boo] .m-boo,.ghost[data-mood=glide] .m-glide,.ghost[data-mood=secret] .m-secret{display:block}
+.ghost[data-mood=hi]{--r:0deg}
+.ghost[data-mood=hi] .r{animation:wave .7s ease-in-out infinite alternate}
+.ghost[data-mood=funny]{--l:-50deg;--r:-50deg;animation:giggle .22s linear infinite alternate}
+.ghost[data-mood=calm]{--l:-40deg;--r:-55deg;animation:breathe 4s ease-in-out infinite alternate;transform-origin:50% 90%}
+.ghost[data-mood=kind]{--l:-78deg;--r:-78deg}
+.ghost[data-mood=feel]{--l:-72deg;--r:0deg;transform:rotate(-7deg)}
+.ghost[data-mood=mature]{--l:-20deg;--r:-20deg}
+.ghost[data-mood=care]{--r:14deg}
+.ghost[data-mood=win]{--l:95deg;--r:95deg;animation:dance .5s ease-in-out infinite alternate}
+.ghost[data-mood=boo]{--l:80deg;--r:80deg}
+.ghost[data-mood=glide]{--l:95deg;--r:95deg}
+.ghost[data-mood=secret]{--l:25deg;--r:25deg}
+.ghost[data-mood=secret] .sheet{transform:translateY(-18px)}
+.beat{transform-box:fill-box;transform-origin:center;animation:beat 1s ease-in-out infinite alternate}
+.steam{animation:steam 2.4s ease-in-out infinite}
+#pal{position:absolute;left:84%;bottom:-3%;width:56%;opacity:0;transform:translateX(40%) scale(.5);transition:opacity .4s,transform .6s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.withpal #pal{opacity:1;transform:none}
+
+/* what Casper says */
+#say{z-index:7;left:20px;right:20px;bottom:calc(33% + var(--gw)*1.13 + 42px);margin:0 auto;width:fit-content;max-width:350px;padding:16px 20px 13px;background:var(--paper);border-radius:24px;text-align:center;text-wrap:balance;opacity:0;transform:translateY(12px) scale(.94);transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+#say.on{opacity:1;transform:none}
+#say b{display:block;font-weight:800;font-size:25px;line-height:1.15;margin-bottom:4px}
+#say b:empty{display:none}
+#say::after{content:"";position:absolute;left:50%;bottom:-13px;width:28px;height:15px;margin-left:calc(-14px + var(--tail,0px));background:var(--paper);clip-path:polygon(0 0,100% 0,50% 100%)}
+
+/* trees (each button is a .flower) */
+.flower{z-index:6;width:min(92px,23%);aspect-ratio:100/140;transform:translateX(-50%) scale(0);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.out .flower{transform:translateX(-50%) scale(var(--s,1))}
+.flower svg{width:100%;height:100%;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite alternate}
+.flower .tree{transform-origin:50px 138px;animation:nudge 2.6s infinite}
+.flower .light,.flower .star{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.3,1.9,.5,1)}
+.flower .glow{opacity:0;transition:opacity .8s}
+.flower.on .tree{animation:none}
+.flower.on .light,.flower.on .star{transform:none}
+.flower.on .glow{opacity:1}
+.flower.on .light circle{animation:glint 1.1s infinite alternate}
+
+/* supply drop */
+#drop{z-index:7;left:78%;bottom:34%;width:min(118px,28%);transform:translate(-50%,-110vh);transition:transform 2.6s cubic-bezier(.2,.7,.3,1)}
+#drop.on{transform:translate(-50%,0)}
+#drop span{display:block;animation:bob 2.2s ease-in-out infinite alternate}
+#drop em{display:block;margin-top:6px;padding:7px 4px 4px;font-style:normal;font-weight:700;font-size:17px;line-height:1.1;background:var(--butter);border-radius:12px}
+
+/* ending */
+#end{z-index:8;left:20px;right:20px;bottom:calc(33% + var(--gw)*1.13 + 42px);text-align:center;color:#fff;text-wrap:balance;text-shadow:0 0 3px #0c1838,0 0 10px #0c1838,0 0 10px #0c1838}
+#end h2{margin:0 0 8px;font-size:clamp(46px,14vw,64px);line-height:1;font-weight:800;color:var(--butter);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+#end p{margin:0 auto 8px;max-width:330px;animation:rise .6s .5s both}
+#end p+p{animation-delay:1.3s}
+#end p:last-child{animation-delay:2.1s;font-weight:700}
+#again{z-index:8;left:50%;bottom:max(10px,1.2%);transform:translateX(-50%);min-height:44px;padding:9px 20px 5px;border-radius:22px;background:var(--coral);color:#2a0f08;font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap}
+#again small{display:block;font-size:14px;font-weight:500}
+.petal{z-index:5;top:-30px;width:14px;height:20px;border-radius:80% 10% 80% 30%;pointer-events:none;animation:fall linear 3 both}
+
+/* the mini game */
+#game{inset:0;z-index:20;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(#0c1838,#1d3566 55%,#4a5c94);animation:fadein .5s;transition:opacity .7s}
+#game.bye{opacity:0;pointer-events:none}
+#game>*{position:absolute}
+#score{top:22px;left:64px;right:64px;display:flex;justify-content:center;gap:3px;z-index:3}
+#score svg{width:22px;flex:0 1 22px;fill:#ffffff2e;transition:fill .2s,transform .3s cubic-bezier(.3,2,.5,1)}
+#score .got{fill:var(--butter);transform:scale(1.15)}
+#glider{left:0;top:0;width:104px;margin-left:-52px;z-index:2;will-change:transform}
+#glider .brolly{position:absolute;left:-14%;bottom:74%;width:128%}
+#glider .tilt{display:block}
+.thing{left:0;top:0;will-change:transform}
+.thing svg{transform:translate(-50%,-50%)}
+#card{z-index:4;left:20px;right:20px;top:50%;margin:0 auto;max-width:330px;padding:22px 20px 18px;border-radius:26px;background:var(--paper);text-align:center;text-wrap:balance}
+#card h2{margin:0 0 4px;font-size:32px;line-height:1.1;font-weight:800}
+#card p{margin:0 0 14px}
+#card button{min-height:48px;padding:10px 26px 6px;border-radius:24px;font-weight:700}
+#go{background:var(--coral);color:#2a0f08}
+#oof{z-index:3;left:0;top:0;padding:6px 12px 3px;border-radius:14px;background:var(--paper);font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s}
+@keyframes fadein{from{opacity:0}}
+@keyframes twinkle{to{opacity:.25}}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw + 60px))}}
+@keyframes wobble{0%,70%,100%{transform:none}76%{transform:rotate(-3deg) scale(1.02)}82%{transform:rotate(3deg) scale(1.02)}88%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+@keyframes bob{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes wave{from{transform:rotate(45deg)}to{transform:rotate(95deg)}}
+@keyframes giggle{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
+@keyframes breathe{from{transform:none}to{transform:scale(1.04,.96)}}
+@keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-10px)}}
+@keyframes beat{to{transform:scale(1.12)}}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes glint{to{opacity:.6}}
+@keyframes snow{to{transform:translate(var(--dx),calc(100vh + 30px))}}
+@keyframes nudge{0%,75%,100%{transform:none}82%{transform:scale(1.07)}90%{transform:scale(.96)}}
+@keyframes pop{from{transform:scale(0) rotate(-8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
+@media(max-height:700px){:root{--gw:min(190px,21vh)}#end{font-size:17px}#end h2{font-size:44px;margin-bottom:4px}#end p{margin-bottom:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.bus{left:22%}.petal{display:none}}
+</style>
+</head>
+<body>
+<main id="world">
+  <div class="sky"></div>
+  <div class="night"></div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="sun"></div>
+
+  <button class="moon" id="moon" disabled aria-label="The moon"><svg viewBox="0 0 62 62" aria-hidden="true">
+    <circle cx="31" cy="31" r="27" fill="#ffe9b8"/><path d="M40 6a27 27 0 0 1-22 48C46 52 52 26 40 6Z" fill="#f2cd86"/><circle cx="20" cy="18" r="4" fill="#f2cd86"/><circle cx="16" cy="40" r="3" fill="#f2cd86"/>
+    <path d="M9 16C14-2 34-8 46-3l12 14q-8-3-10 2Z" fill="#d8433b"/><path d="M8 19Q26 2 49 14" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="13" r="5" fill="#fffaf0"/>
+    <path d="M20 30q4 4 8 0M34 30q4 4 8 0M28 39q3 3 6 0" fill="none" stroke="#1c3247" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button class="bus" id="bus" tabindex="-1" aria-label="The bus"><svg viewBox="0 0 74 92" aria-hidden="true">
+    <path d="M37 2C16 2 6 17 8 32c2 14 16 20 21 28h16c5-8 19-14 21-28C68 17 58 2 37 2Z" fill="#ffd166"/>
+    <path d="M37 2c21 0 31 15 29 30-2 14-16 20-21 28h-8c8-18 10-40 0-58Z" fill="#f0a94b"/>
+    <path d="M29 60l-8 9M45 60l8 9" stroke="#1c3247" stroke-width="2"/>
+    <rect x="10" y="68" width="54" height="19" rx="5" fill="#3a86c8"/><path d="M10 79h54v3a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5Z" fill="#2a669c"/>
+    <path d="M16 72h9v6h-9zM29 72h9v6h-9zM42 72h9v6h-9z" fill="#e4f4fa"/><circle cx="21" cy="88" r="4" fill="#1c3247"/><circle cx="53" cy="88" r="4" fill="#1c3247"/>
+    <path d="M52 68q-2-9-9-10M50 63l-7 1M60 68q2-9 9-10M62 63l7 1" fill="none" stroke="#8a5a3c" stroke-width="3" stroke-linecap="round"/><circle cx="66" cy="78" r="5" fill="#d8433b"/>
+    <path d="M12 68q20-5 36 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M12 20Q37 34 63 20" fill="none" stroke="#2f7d62" stroke-width="5"/><circle cx="24" cy="26" r="3" fill="#d8433b"/><circle cx="37" cy="28" r="3" fill="#fff"/><circle cx="50" cy="26" r="3" fill="#d8433b"/>
+  </svg></button>
+
+  <svg class="hills" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120C140 40 260 50 380 110S640 150 760 80s180-40 240 0v320H0Z" fill="#8fb8cd"/>
+    <path d="M0 180C180 90 330 120 500 160s330 40 500-30v270H0Z" fill="#c3dde9"/>
+    <path d="M0 250c220-70 420-60 600-20s300 30 400-10v180H0Z" fill="#eef6fa"/>
+    <g><path d="M0 120C140 40 260 50 380 110S640 150 760 80s180-40 240 0v320H0Z" fill="#5674ad"/>
+    <path d="M0 180C180 90 330 120 500 160s330 40 500-30v270H0Z" fill="#7f9acb"/>
+    <path d="M0 250c220-70 420-60 600-20s300 30 400-10v180H0Z" fill="#a9bfe2"/></g>
+  </svg>
+
+  <div id="snow" aria-hidden="true"></div>
+
+  <div id="stage">
+    <header id="hello"><h1 id="to"></h1></header>
+    <p id="hint" style="margin:0">tap to open</p>
+
+    <div class="env" id="envBack" aria-hidden="true"><svg viewBox="0 0 300 200"><rect x="22" y="44" width="256" height="154" rx="10" fill="#8f2a26"/></svg></div>
+
+    <button id="casper" aria-label="Casper the ghost" tabindex="-1"><span class="bob" id="body"></span></button>
+
+    <button class="env" id="env" aria-label="Open the present">
+      <svg viewBox="0 0 300 200">
+        <path d="M20 54h260v134a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12Z" fill="#d8433b"/><path d="M212 54h68v134a12 12 0 0 1-12 12h-72q18-60 16-146Z" fill="#b5332e"/>
+        <g fill="#fff" opacity=".28"><circle cx="52" cy="92" r="5"/><circle cx="98" cy="82" r="4"/><circle cx="44" cy="150" r="4"/><circle cx="96" cy="176" r="5"/><circle cx="206" cy="86" r="5"/><circle cx="250" cy="104" r="4"/><circle cx="256" cy="168" r="5"/><circle cx="204" cy="180" r="4"/></g>
+        <path d="M132 54h36v146h-36z" fill="#ffd166"/><path d="M156 54h12v146h-12z" fill="#f0a94b"/>
+        <g transform="rotate(8 150 120)"><path d="M150 84v18" stroke="#8a5a3c" stroke-width="3"/><path d="M128 110l22-14 22 14v52a6 6 0 0 1-6 6h-32a6 6 0 0 1-6-6Z" fill="#fff1d6"/><circle cx="150" cy="107" r="3" fill="#8a5a3c"/>
+          <path d="M136 158v-22a14 14 0 0 1 28 0v22l-4.7-4-4.7 4-4.6-4-4.6 4-4.7-4Z" fill="#fff" stroke="#c3dcea" stroke-width="1.5"/><circle cx="145" cy="137" r="2.4" fill="#1c3247"/><circle cx="155" cy="137" r="2.4" fill="#1c3247"/></g>
+        <g id="flap"><rect x="8" y="22" width="284" height="42" rx="9" fill="#e65a4c"/><path d="M214 22h69a9 9 0 0 1 9 9v24a9 9 0 0 1-9 9h-72Z" fill="#c43c35"/><path d="M130 22h40v42h-40z" fill="#ffd166"/><path d="M157 22h13v42h-13z" fill="#f0a94b"/>
+          <path d="M150 20C120-34 66-30 72-4c4 20 46 26 78 24ZM150 20c30-54 84-50 78-24-4 20-46 26-78 24Z" fill="#ffd166"/><path d="M150 20C130-8 98-20 94-6c-2 12 30 24 56 26ZM150 20c20-28 52-40 56-26 2 12-30 24-56 26Z" fill="#f0a94b"/><rect x="135" y="4" width="30" height="24" rx="10" fill="#ffe08f"/></g>
+      </svg>
+    </button>
+
+    <div id="say" role="status"><b id="sayT"></b><span id="sayP"></span></div>
+    <button id="drop" hidden aria-label="Open the supply drop">
+      <span><svg viewBox="0 0 120 170" aria-hidden="true">
+        <path d="M60 2C28 2 12 24 14 48c2 20 22 30 30 42h32c8-12 28-22 30-42C108 24 92 2 60 2Z" fill="#ef6f53"/>
+        <path d="M60 2c32 0 48 22 46 46-2 20-22 30-30 42H62C76 62 76 30 60 2Z" fill="#cf5439"/>
+        <path d="M44 90 28 112M76 90l16 22" stroke="#fffaf0" stroke-width="3"/>
+        <rect x="18" y="110" width="84" height="58" rx="7" fill="#2f7d62"/><path d="M70 110h25a7 7 0 0 1 7 7v44a7 7 0 0 1-7 7H70Z" fill="#236350"/>
+        <path d="M18 128h84v10H18z" fill="#ffd166"/><path d="M60 158c-22-14-16-28-7-27 4 0 6 3 7 6 1-3 3-6 7-6 9-1 15 13-7 27Z" fill="#fff"/>
+      </svg><em>open me</em></span>
+    </button>
+    <section id="end" hidden aria-live="polite"><h2 id="endT"></h2><p id="end1"></p><p id="end2"></p><p id="end3"></p></section>
+    <button id="again" hidden>play it again<small id="found"></small></button>
+  </div>
+
+  <section id="game" hidden aria-label="Catch the presents">
+    <div id="score" role="img" aria-label="0 presents caught"></div>
+    <div id="glider"><span class="tilt" id="tilt"><svg class="brolly" viewBox="0 0 160 110" aria-hidden="true">
+      <path d="M80 20v88" stroke="#fffaf0" stroke-width="5"/><path d="M4 72C8 28 40 8 80 8s72 20 76 64q-13-12-26 0-12-12-25 0-12-12-25 0-13-12-25 0-13-12-25 0-13-12-26 0Z" fill="#ffd166"/>
+      <path d="M80 8c40 0 72 20 76 64q-13-12-26 0C126 40 108 16 80 8Z" fill="#f0a94b"/><path d="M80 8c-16 8-26 34-25 64q12-12 25 0 13-12 25 0c1-30-9-56-25-64Z" fill="#ef6f53"/></svg><span id="gbody"></span></span></div>
+    <span id="oof" aria-hidden="true"></span>
+    <div id="card"><h2 id="gT"></h2><p id="gP"></p><button id="go"></button> <button id="skip"></button></div>
+  </section>
+
+  <button id="mute" aria-pressed="false" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="waves" d="M16.5 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="cross" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+</main>
+
+<script>
+{
+/* ------------------------------------------------------------------
+   EDIT ME: everything Casper says is in here.
+   Leave the mood names alone, they tell Casper what to act out.
+------------------------------------------------------------------- */
+const WORDS = {
+  title: 'merry christmas, ellie',
+  hello: ['hi, it’s casper', 'you two said no spending, so i got made instead. tap a tree.'],
+  notes: [
+    { mood: 'funny',  title: 'you’re funny',            text: 'like actually laughing at my phone funny.' },
+    { mood: 'calm',   title: 'you’re so calm',          text: 'everything feels a bit quieter when i’m talking to you.' },
+    { mood: 'kind',   title: 'you’re kind',             text: 'and you never make a big thing of it.' },
+    { mood: 'feel',   title: 'you get how people feel', text: 'i don’t have to overexplain anything with you.' },
+    { mood: 'mature', title: 'you’re really mature',    text: 'well, one of us had to be.' },
+    { mood: 'care',   title: 'you look after me',       text: 'i notice it every time, even when i don’t say it.' },
+  ],
+  // one per tap on Casper. after the last one, his secret comes out
+  boos: ['boo.', 'did i scare you?', 'ok that tickles', 'you again?', 'still me', 'the trees are down there', 'what are you looking for?', 'there’s nothing under here', 'i mean it. stop tapping'],
+  secrets: {
+    casper: ['ok, you caught me', 'i’m just your duo in a bedsheet. don’t tell anyone.'],
+    bus:    ['beep beep', 'the sleigh’s in the shop, so santa’s taking the bus.'],
+    moon:   ['a message from the moon', 'you’re on the nice list. it wasn’t even close.'],
+  },
+  game: { title: 'time to drop in', text: 'slide to steer casper and catch 10 presents. don’t worry, they were all free.', go: 'jump', skip: 'skip', bump: ['oof', 'rude', 'i’m fine'] },
+  ending: ['#1 duo', 'there’s no one i’d rather drop into fn with.', 'zero money spent, but i mean every bit of it. merry christmas :)', 'from your duo (and casper)'],
+};
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), root = document.documentElement;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- drawing the ghosts ---------- */
+const ARM = 'M4-14C-12-12-30-2-36 14c-3 12 10 16 18 8C-10 14 0 12 6 12';
+const HEART = 'M0 22C-40-4-28-30-12-28-5-28-1-22 0-17 1-22 5-28 12-28 28-30 40-4 0 22Z';
+const eyes = '<g class="look"><g class="lids"><ellipse cx="78" cy="92" rx="8.5" ry="12.5"/><ellipse cx="122" cy="92" rx="8.5" ry="12.5"/><circle cx="81" cy="87" r="3.2" fill="#fff"/><circle cx="125" cy="87" r="3.2" fill="#fff"/></g></g>';
+const line = d => `<path d="${d}" fill="none" stroke="#1c3247" stroke-width="5" stroke-linecap="round"/>`;
+const happy = line('M68 95q10-14 20 0M112 95q10-14 20 0');
+const smile = line('M90 113q10 10 20 0');
+const grin = '<path d="M84 110h32c0 24-32 24-32 0Z"/><path d="M91 123c5-7 13-7 18 0-4 6-14 6-18 0Z" fill="#ef6f53"/>';
+const mood = (name, art) => `<g class="m m-${name}">${art}</g>`;
+
+const ghost = (id, start) => `<svg class="ghost" id="${id}" data-mood="${start}" viewBox="0 0 200 226" aria-hidden="true">
+  <defs><clipPath id="${id}c"><path class="hem"/></clipPath></defs>
+  ${mood('secret', '<path d="M72 150h22v72H72zM106 150h22v72h-22z" fill="#3a86c8"/><path d="M86 150h8v72h-8zM120 150h8v72h-8z" fill="#2a669c"/><path d="M94 218v16H58q-2-12 14-16ZM106 218v16h36q2-12-14-16Z" fill="#ef6f53"/><path d="M57 230h37v6H57zM106 230h37v6h-37z" fill="#fffaf0"/>')}
+  <g class="sheet">
+  <g clip-path="url(#${id}c)"><rect width="200" height="230" fill="var(--shade)"/><ellipse cx="82" cy="104" rx="80" ry="122" fill="var(--ghost)"/></g>
+  <g fill="#1c3247">
+    <ellipse cx="60" cy="112" rx="10" ry="6" fill="#ffb3a1"/><ellipse cx="140" cy="112" rx="10" ry="6" fill="#ffb3a1"/>
+    ${mood('hi', eyes + smile)}
+    ${mood('glide', eyes + grin)}
+    ${mood('secret', eyes + line('M88 116q6-6 12 0t12 0'))}
+    ${mood('boo', eyes + '<ellipse cx="100" cy="120" rx="8" ry="11"/>')}
+    ${mood('funny', happy + grin + '<path d="M146 84c8 9 8 15 1 17-8-1-8-8-1-17Z" fill="#69b7dc"/>')}
+    ${mood('calm', line('M68 91q10 9 20 0M112 91q10 9 20 0') + smile)}
+    ${mood('kind', happy + smile)}
+    ${mood('feel', '<g class="look"><circle cx="78" cy="92" r="14"/><circle cx="122" cy="92" r="14"/><g fill="#fff"><circle cx="83" cy="86" r="5"/><circle cx="127" cy="86" r="5"/><circle cx="73" cy="98" r="2.6"/><circle cx="117" cy="98" r="2.6"/></g></g>' + line('M67 71q8-7 17-5M133 71q-8-7-17-5') + line('M93 116q7 6 14 0'))}
+    ${mood('mature', eyes + '<g fill="none" stroke="#ef6f53" stroke-width="5"><circle cx="77" cy="92" r="19"/><circle cx="123" cy="92" r="19"/><path d="M96 90q4-4 8 0"/></g>' + line('M91 121q10 5 18-2') + '<path d="M100 150l-24-13v26ZM100 150l24-13v26Z" fill="#3a86c8"/><circle cx="100" cy="150" r="6" fill="#2a669c"/>')}
+    ${mood('care', id === 'g2' ? line('M68 91q10 9 20 0M112 91q10 9 20 0') + smile : eyes + smile)}
+    ${mood('win', happy + grin)}
+  </g>
+  ${id === 'g2' ? '<g transform="translate(14 16) rotate(-24 128 50)"><rect x="106" y="42" width="44" height="17" rx="8" fill="#f2b98a"/><rect x="120" y="42" width="16" height="17" fill="#ffe0c2"/></g>' : ''}
+  <path d="M56 36C58 2 88-26 120-22c28 3 46 22 48 46-10-12-20-16-28-12q6 12 4 24Z" fill="#d8433b"/><path d="M120-22c28 3 46 22 48 46-10-12-20-16-28-12q6 12 4 24l-24-6q10-26 0-52Z" fill="#b5332e"/>
+  <path d="M52 44Q100 12 148 44" fill="none" stroke="var(--shade)" stroke-width="21" stroke-linecap="round"/><path d="M52 41Q100 9 148 41" fill="none" stroke="#fffaf0" stroke-width="17" stroke-linecap="round"/><circle cx="168" cy="28" r="12" fill="var(--shade)"/><circle cx="166" cy="26" r="11" fill="#fffaf0"/>
+  ${mood('kind', `<g transform="translate(100 162) scale(1.25)"><g class="beat"><path d="${HEART}" fill="#ef6f53"/><path d="M0 22C40-4 28-30 12-28 24-14 16 6 0 22Z" fill="#cf5439"/></g></g>`)}
+  ${mood('feel', `<g transform="translate(92 158) scale(.6)"><g class="beat"><path d="${HEART}" fill="#ef6f53"/></g></g>`)}
+  ${mood('calm', '<g transform="translate(0 16)"><g class="steam" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M92 128q-6-7 0-13M108 128q6-7 0-13" stroke="#9cc3d6"/></g><path d="M78 138h44v24q0 14-14 14H92q-14 0-14-14Z" fill="#ffd166"/><path d="M108 138h14v24q0 14-14 14h-4q8-14 4-38Z" fill="#f0a94b"/><path d="M122 144q16-2 14 11-2 11-16 10" fill="none" stroke="#f0a94b" stroke-width="6"/></g>')}
+  <g fill="var(--ghost)" stroke="var(--shade)" stroke-width="3" stroke-linejoin="round">
+    <g transform="translate(36 132)"><path class="arm l" d="${ARM}"/></g>
+    <g transform="translate(164 132) scale(-1 1)"><path class="arm r" d="${ARM}"/></g>
+  </g></g>
+</svg>`;
+$('body').innerHTML = ghost('g1', 'hi') + `<span id="pal">${ghost('g2', 'care')}</span>`;
+$('gbody').innerHTML = ghost('g3', 'glide');
+
+/* the floaty hem at the bottom of each ghost */
+const hems = [...document.querySelectorAll('.hem')];
+const hem = t => {
+  hems.forEach((p, n) => {
+    const y = i => 186 + Math.sin(t / 420 + i * 1.2 + n * 2) * 6;
+    let d = `M30 100C30 48 60 18 100 18S170 48 170 100L174 ${y(0)}`;
+    for (let i = 1; i <= 4; i++) d += `Q${174 - 37 * i + 18.5} ${y(i) + 34} ${174 - 37 * i} ${y(i)}`;
+    p.setAttribute('d', d + 'Z');
+  });
+  if (!calm) requestAnimationFrame(hem);
+};
+hem(0);
+
+/* ---------- sound: all made here, no audio files ---------- */
+const store = (box, k, v) => { try { if (v === undefined) return box().getItem(k); box().setItem(k, v); } catch { return null; } };
+const local = () => localStorage, session = () => sessionStorage;
+let ac, master, muted = store(local, 'muted') === '1';
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const note = (m, at = 0, len = .5, vol = .2, type = 'triangle', slideTo) => {
+  if (!ac) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(hz(m), t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(hz(slideTo), t + len);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(master);
+  o.start(t); o.stop(t + len + .05);
+};
+const SCALE = [72, 74, 77, 79, 81, 84, 86, 89, 91, 93];
+const sfx = {
+  open:   () => [65, 69, 72, 77].forEach((m, i) => note(m, i * .09, .6, .16)),
+  bloom:  n => { note(60, 0, .12, .16, 'sine', 84); note(SCALE[n], .08, .9, .2); note(SCALE[n] + 12, .16, .7, .07, 'sine'); },
+  boo:    () => note(70, 0, .4, .2, 'sine', 55),
+  honk:   () => [0, .2].forEach(t => { note(65, t, .15, .06, 'square'); note(69, t, .15, .06, 'square'); }),
+  secret: () => [77, 81, 84, 88, 89].forEach((m, i) => note(m, .1 + i * .07, .5, .13, 'sine')),
+  heart:  n => { note(SCALE[n], 0, .4, .2); note(SCALE[n] + 12, .05, .3, .08, 'sine'); },
+  bump:   () => note(50, 0, .3, .25, 'sine', 36),
+  jump:   () => note(57, 0, .5, .16, 'sine', 81),
+  win:    () => { // the carol waits while jingle bells plays
+    step = 0; if (ac) next = ac.currentTime + 6;
+    [[81,0],[81,1],[81,2],[81,4],[81,5],[81,6],[81,8],[84,9],[77,10],[79,11.5],[81,12]].forEach(([m, t]) => { note(m, .5 + t * .2, .5, .17); note(m + 12, .5 + t * .2, .25, .05, 'sine'); });
+    [53, 60, 65, 69].forEach(m => note(m, 2.9, 2.4, .09));
+  },
+};
+/* Silent Night on a music box: [note, length], six steps to a bar */
+const TUNE = [];
+for (const [m, n] of [
+  [72,3],[74,1],[72,2],[69,6],[72,3],[74,1],[72,2],[69,6],[79,4],[79,2],[76,6],[77,4],[77,2],[72,6],
+  [74,4],[74,2],[77,3],[76,1],[74,2],[72,3],[74,1],[72,2],[69,6],[74,4],[74,2],[77,3],[76,1],[74,2],[72,3],[74,1],[72,2],[69,6],
+  [79,4],[79,2],[82,3],[79,1],[76,2],[77,6],[81,6],[77,2],[72,2],[69,2],[72,3],[70,1],[67,2],[65,6],[0,6],
+]) TUNE.push(m, ...Array(n - 1).fill(0));
+const I = [53, 60, 65, 69], IV = [46, 58, 62, 65], V = [48, 58, 64, 67];
+const CHORDS = [I, I, I, I, V, V, I, I, IV, IV, I, I, IV, IV, I, I, V, V, I, I, I, V, I, I];
+let step = 0, next = 0;
+const startSound = () => {
+  if (ac) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  ac.resume();
+  master = ac.createGain();
+  master.gain.value = muted ? 0 : .95;
+  master.connect(ac.destination);
+  next = ac.currentTime + 1.4;
+  setInterval(() => {
+    if (next < ac.currentTime) next = ac.currentTime + .05;
+    for (; next < ac.currentTime + .5; next += .31, step++) {
+      const at = next - ac.currentTime, i = step % TUNE.length, c = CHORDS[i / 6 | 0];
+      if (TUNE[i]) note(TUNE[i], at, 1.3, .06);
+      note(c[[0, 1, 2, 3, 2, 1][i % 6]], at, 1, i % 6 ? .024 : .06, 'sine');
+    }
+  }, 150);
+};
+const showMute = () => { $('mute').setAttribute('aria-pressed', muted); };
+showMute();
+$('mute').onclick = () => {
+  muted = !muted;
+  store(local, 'muted', muted ? '1' : '0');
+  if (ac) master.gain.setTargetAtTime(muted ? 0 : .95, ac.currentTime, .03);
+  showMute();
+};
+document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
+
+/* ---------- trees ---------- */
+const KINDS = [ // left %, bottom %, size, light colours
+  [15, 15, .92, ['#ffd166', '#fff6d8', '#ffb347']],
+  [45, 17, .9,  ['#ff6f5e', '#ffd166', '#ff6f5e']],
+  [77, 15, .92, ['#ffffff', '#a9e4ff', '#ffffff']],
+  [29, 4,  1.05, ['#7fd6ff', '#ffffff', '#4fb0f0']],
+  [61, 5,  1.05, ['#ffa8c5', '#fff0f5', '#ff7fa8']],
+  [89, 3,  1.05, ['#ff6f5e', '#ffd166', '#7fd6ff']],
+];
+const tier = (y, w, h) => {
+  const right = `Q${50 + w * .35} ${y + h * .7} ${50 + w} ${y + h}`;
+  return `<path d="M50 ${y}${right}Q50 ${y + h + 10} ${50 - w} ${y + h}Q${50 - w * .35} ${y + h * .7} 50 ${y}Z" fill="#2f7d62"/>
+    <path d="M50 ${y}${right}Q${50 + w * .5} ${y + h + 5} 50 ${y + h + 5}Q62 ${y + h * .6} 50 ${y}Z" fill="#236350"/>
+    <path d="M${50 - w} ${y + h}Q50 ${y + h + 10} ${50 + w} ${y + h}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+};
+const STAR = 'M50 2l4.2 9.2 10 1.1-7.5 6.7 2.1 9.9L50 23.9l-8.8 5 2.1-9.9-7.5-6.7 10-1.1Z';
+const LIGHTS = [[40, 42], [56, 48], [31, 70], [48, 74], [66, 70], [23, 103], [40, 108], [59, 108], [76, 103]];
+const seen = new Set();
+const flowers = KINDS.map(([x, y, s, lights], i) => {
+  const f = document.createElement('button');
+  f.className = 'flower';
+  f.setAttribute('aria-label', `Tree ${i + 1} of ${KINDS.length}`);
+  f.tabIndex = -1;
+  f.style.cssText = `left:${x}%;bottom:${y}%;--s:${s};transition-delay:${i * 90}ms`;
+  f.innerHTML = `<svg viewBox="0 0 100 140" aria-hidden="true" style="animation-delay:-${i * .7}s">
+    <ellipse cx="50" cy="137" rx="34" ry="5" fill="#5674ad" opacity=".35"/>
+    <g class="glow" fill="${lights[0]}"><circle cx="50" cy="76" r="66" opacity=".1"/><circle cx="50" cy="76" r="50" opacity=".14"/></g>
+    <g class="tree" style="animation-delay:-${i * .43}s"><path d="M43 112h14v26H43z" fill="#8a5a3c"/>${tier(62, 40, 54)}${tier(40, 33, 42)}${tier(18, 25, 34)}
+    <path d="${STAR}" fill="#c3dcea"/></g>
+    <path class="star" d="${STAR}" fill="#ffd166"/>
+    ${LIGHTS.map(([cx, cy], k) => `<g class="light" style="transition-delay:${k * 60}ms"><circle cx="${cx}" cy="${cy}" r="5" fill="${lights[k % 3]}" style="animation-delay:-${k * .37}s"/></g>`).join('')}</svg>`;
+  f.onclick = () => tap(i);
+  stage.append(f);
+  return f;
+});
+
+/* ---------- stars ---------- */
+const rnd = (i, k) => Math.abs(Math.sin((i + 1) * k) * 43758.5453) % 1;
+$('stars').innerHTML = Array.from({ length: 46 }, (_, i) =>
+  `<i style="left:${rnd(i, 12.9898) * 100}%;top:${rnd(i, 78.233) * 56}%;scale:${.5 + (i % 4) * .25};animation-delay:-${i % 7 * .6}s"></i>`).join('');
+
+/* ---------- snow ---------- */
+$('snow').innerHTML = Array.from({ length: 42 }, (_, i) =>
+  `<i style="left:${rnd(i, 45.164) * 100}%;scale:${.5 + rnd(i, 7.31) * .8};--dx:${rnd(i, 3.77) * 80 - 40}px;animation-duration:${8 + rnd(i, 9.13) * 9}s;animation-delay:-${rnd(i, 5.21) * 17}s"></i>`).join('');
+
+/* ---------- the story ---------- */
+const casper = $('casper'), g1 = $('g1'), g2 = $('g2'), say = $('say'), drop = $('drop');
+let turn = 0, boos = 0, ready = false, over = false, now = 'hi';
+
+const act = (name, x = 0) => {
+  now = name;
+  g1.dataset.mood = name;
+  casper.classList.toggle('withpal', (name === 'care' && !drop.classList.contains('on')) || name === 'win');
+  const px = x / 100 * stage.clientWidth;
+  casper.style.setProperty('--x', px + 'px');
+  say.style.setProperty('--tail', px + 'px');
+};
+const speak = async (title, text) => {
+  const mine = ++turn;
+  say.classList.remove('on');
+  await wait(180);
+  if (mine !== turn || over) return;
+  $('sayT').textContent = title;
+  $('sayP').textContent = text;
+  say.classList.add('on');
+};
+
+const open = async () => {
+  if (stage.classList.contains('open')) return;
+  stage.classList.add('open');
+  startSound();
+  sfx.open();
+  $('env').tabIndex = -1;
+  await wait(1250);
+  stage.classList.add('out');
+  await wait(700);
+  $('env').hidden = $('envBack').hidden = $('hello').hidden = $('hint').hidden = true;
+  [casper, $('bus'), ...flowers].forEach(e => e.tabIndex = 0);
+  ready = true;
+  speak(...WORDS.hello);
+};
+
+const tap = async i => {
+  if (!ready || over) return;
+  const n = WORDS.notes[i];
+  sfx.bloom([...seen].includes(i) ? i : seen.size);
+  flowers[i].classList.add('on');
+  flowers[i].setAttribute('aria-label', n.title);
+  seen.add(i);
+  const done = seen.size === flowers.length;
+  $('moon').disabled = seen.size < 3;
+  root.style.setProperty('--p', seen.size / flowers.length);
+  act(n.mood, n.mood === 'care' || done ? -14 : (KINDS[i][0] - 50) * .3);
+  speak(n.title, n.text);
+  if (done && drop.hidden) {
+    drop.hidden = false;
+    await wait(3400);
+    casper.classList.remove('withpal');   // the little ghost makes room
+    drop.classList.add('on');
+  }
+};
+
+const finish = async () => {
+  if (over) return;
+  over = true; turn++;
+  sfx.win();
+  $('bus').style.opacity = 0;
+  $('snow').style.opacity = .4;
+  $('bus').disabled = $('moon').disabled = true;
+  $('found').textContent = found.size === 3 ? 'you found all 3 secrets' : `secrets found: ${found.size} of 3`;
+  say.classList.remove('on');
+  drop.hidden = true;
+  g2.dataset.mood = 'win';
+  act('win', -12);
+  ['endT', 'end1', 'end2', 'end3'].forEach((id, i) => $(id).textContent = WORDS.ending[i]);
+  $('end').hidden = false;
+  const cols = ['#d8433b', '#ffd166', '#2f7d62', '#ef6f53'];
+  for (let i = 0; i < 44; i++) {
+    const p = document.createElement('i');
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${Math.random() * 160 - 80}px;animation-duration:${4 + Math.random() * 4}s;animation-delay:${Math.random() * 3}s`;
+    $('world').append(p);
+  }
+  await wait(3200);
+  $('again').hidden = false;
+};
+
+$('to').textContent = WORDS.title;
+$('env').onclick = open;
+drop.onclick = () => startGame();
+$('again').onclick = () => location.reload();
+
+/* ---------- three secrets ---------- */
+const found = new Set((store(session, 'found') || '').split(',').filter(Boolean));
+const home = () => seen.size === flowers.length ? -14 : 0;
+const secret = async (name, face, ms) => {
+  found.add(name);
+  store(session, 'found', [...found].join());
+  sfx.secret();
+  act(face, home());
+  speak(...WORDS.secrets[name]);
+  const mine = turn;
+  await wait(ms);
+  if (mine === turn && !over) act('hi', home());
+};
+casper.onclick = async () => {
+  if (!ready || over) return;
+  if (boos >= WORDS.boos.length) { boos = 0; return secret('casper', 'secret', 6000); }
+  act('boo', home());
+  sfx.boo();
+  if (!calm) g1.animate([{ transform: 'none' }, { transform: 'scale(1.16)' }, { transform: 'none' }], 420);
+  speak('', WORDS.boos[boos++]);
+  const mine = turn;
+  await wait(1800);
+  if (mine === turn && !over) act('hi', home());
+};
+$('bus').onclick = () => {
+  if (!ready || over) return;
+  sfx.honk();
+  if (!calm) $('bus').firstElementChild.animate([0, -10, 0, -6, 0].map(y => ({ transform: `translateY(${y}px)` })), 600);
+  secret('bus', 'funny', 3000);
+};
+$('moon').onclick = () => {
+  if (over) return;
+  if (!calm) $('moon').firstElementChild.animate([0, -14, 12, 0].map(a => ({ transform: `rotate(${a}deg)` })), 700);
+  secret('moon', 'feel', 4000);
+};
+
+/* ---------- mini game: glide down, catch presents, no way to lose ---------- */
+const GOAL = 10, game = $('game'), glider = $('glider'), g3 = $('g3');
+const gift = (w, a, b, c) => `<svg viewBox="0 0 60 60" width="${w}"><path d="M6 24h48v28a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5Z" fill="${a}"/><path d="M36 24h18v28a5 5 0 0 1-5 5H36Z" fill="${b}"/><rect x="3" y="16" width="54" height="12" rx="4" fill="${a}"/><path d="M36 16h17a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H36Z" fill="${b}"/><path d="M25 16h10v41H25zM30 16C20-2 6 2 10 10c2 5 12 7 20 6ZM30 16C40-2 54 2 50 10c-2 5-12 7-20 6Z" fill="${c}"/></svg>`;
+const cloudPath = 'M20 56a18 18 0 0 1 2-36 26 26 0 0 1 48-4 20 20 0 0 1 14 40Z';
+const ART = {
+  heart: () => gift(46, ...[['#d8433b', '#b5332e', '#ffd166'], ['#2f7d62', '#236350', '#ff8f7d'], ['#ffd166', '#f0a94b', '#d8433b']][Math.random() * 3 | 0]),
+  cloud: () => `<svg viewBox="0 0 106 64" width="100"><path d="${cloudPath}" fill="#9fb0cc"/><path d="M20 56a18 18 0 0 1-12-8q40 6 88-10a20 20 0 0 1-12 18Z" fill="#7f92b3"/><path d="M34 28l10 5M70 28l-10 5M44 48q8-7 16 0" fill="none" stroke="#1c3247" stroke-width="3.5" stroke-linecap="round"/><circle cx="41" cy="38" r="3" fill="#1c3247"/><circle cx="63" cy="38" r="3" fill="#1c3247"/></svg>`,
+  puff:  () => `<svg viewBox="0 0 106 64" width="${90 + Math.random() * 90}" opacity=".1"><path d="${cloudPath}" fill="#fff"/></svg>`,
+};
+$('gT').textContent = WORDS.game.title;
+$('gP').textContent = WORDS.game.text;
+$('go').textContent = WORDS.game.go;
+$('skip').textContent = WORDS.game.skip;
+$('score').innerHTML = '<svg viewBox="0 0 60 60"><path d="M6 31h20v26H11a5 5 0 0 1-5-5ZM34 31h20v21a5 5 0 0 1-5 5H34ZM3 17h23v11H3zM34 17h23v11H34zM30 15C20-3 6 1 10 9c2 5 12 7 20 6ZM30 15C40-3 54 1 50 9c-2 5-12 7-20 6Z"/></svg>'.repeat(GOAL);
+
+let playing = false, x = 0, y = 0, aim = 0, keys = 0;
+const place = tilt => {
+  glider.style.transform = `translate(${x}px,${y}px)`;
+  $('tilt').style.transform = `rotate(${tilt}deg)`;
+};
+const startGame = () => {
+  if (over || !game.hidden) return;
+  sfx.open();
+  game.hidden = false;
+  stage.inert = true;
+  x = aim = game.clientWidth / 2;
+  y = game.clientHeight * .24;
+  place(0);
+  $('go').focus({ preventScroll: true });
+};
+const endGame = async () => {
+  playing = false;
+  game.classList.add('bye');
+  stage.inert = false;
+  finish();
+  await wait(750);
+  game.hidden = true;
+};
+const jump = () => {
+  $('card').hidden = true;
+  sfx.jump();
+  playing = true;
+  const W = game.clientWidth, H = game.clientHeight;
+  const things = [];
+  let got = 0, last = performance.now(), nextThing = .5, nextPuff = 0, sinceCloud = 0, dizzy = 0, bumps = 0, prevX = W / 2;
+  const add = kind => {
+    const el = document.createElement('div');
+    el.className = 'thing';
+    el.innerHTML = ART[kind]();
+    const pad = kind === 'puff' ? 0 : 44;
+    // presents stay within reach of the one before
+    let tx = pad + Math.random() * (W - pad * 2);
+    if (kind === 'heart') prevX = tx = Math.max(pad, Math.min(W - pad, Math.max(prevX - 230, Math.min(prevX + 230, tx))));
+    if (kind === 'cloud' && Math.abs(tx - prevX) < 90) tx = prevX > W / 2 ? prevX - 130 : prevX + 130;
+    things.push({ el, kind, x: tx, y: H + 70, v: H * (kind === 'puff' ? .2 : .36), a: Math.random() * 6 });
+    game.prepend(el);
+  };
+  const frame = now => {
+    if (!playing) return;
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    if ((nextPuff -= dt) < 0) { add('puff'); nextPuff = 1.1; }
+    if ((nextThing -= dt) < 0) {
+      const cloud = ++sinceCloud > 2 && Math.random() < .6;
+      if (cloud) sinceCloud = 0;
+      add(cloud ? 'cloud' : 'heart');
+      nextThing = .85;
+    }
+    if (keys) aim = x + keys * 120;
+    aim = Math.max(50, Math.min(W - 50, aim));
+    const dx = (aim - x) * Math.min(1, dt * 9);
+    x += dx;
+    y = H * .24 + Math.sin(now / 500) * 6;
+    dizzy = Math.max(0, dizzy - dt);
+    g3.dataset.mood = dizzy ? 'boo' : 'glide';
+    $('oof').style.opacity = dizzy ? 1 : 0;
+    $('oof').style.transform = `translate(calc(${x}px - 50%),${y + 124}px)`;
+    place(Math.max(-16, Math.min(16, dx * 2.5)) + (dizzy ? Math.sin(now / 40) * 9 : 0));
+    for (let i = things.length; i--;) {
+      const t = things[i];
+      t.y -= t.v * dt;
+      const sway = t.kind === 'heart' ? Math.sin(now / 400 + t.a) * 8 : 0;
+      t.el.style.transform = `translate(${t.x + sway}px,${t.y}px)`;
+      const near = Math.hypot(t.x + sway - x, (t.y - y - 58) * .9);
+      let gone = t.y < -80;
+      if (t.kind === 'heart' && near < 72) {
+        gone = true;
+        sfx.heart(got);
+        $('score').children[got].classList.add('got');
+        $('score').setAttribute('aria-label', `${++got} presents caught`);
+      }
+      if (t.kind === 'cloud' && near < 66 && !t.hit) {
+        t.hit = true;
+        dizzy = .9;
+        $('oof').textContent = WORDS.game.bump[bumps++ % WORDS.game.bump.length];
+        sfx.bump();
+      }
+      if (gone) { t.el.remove(); things.splice(i, 1); }
+    }
+    if (got >= GOAL) return endGame();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+};
+$('go').onclick = jump;
+$('skip').onclick = endGame;
+const steer = e => { if (playing) aim = e.clientX - game.getBoundingClientRect().left; };
+game.addEventListener('pointerdown', steer);
+game.addEventListener('pointermove', steer);
+addEventListener('keydown', e => { if (playing && /^Arrow(Left|Right)$/.test(e.key)) { keys = e.key === 'ArrowLeft' ? -1 : 1; e.preventDefault(); } });
+addEventListener('keyup', e => { if (/^Arrow(Left|Right)$/.test(e.key)) { keys = 0; aim = x; } });
+
+/* Casper's eyes follow your finger */
+addEventListener('pointermove', e => {
+  const r = casper.getBoundingClientRect();
+  const dx = Math.max(-5, Math.min(5, (e.clientX - r.left - r.width / 2) / 30));
+  const dy = Math.max(-4, Math.min(5, (e.clientY - r.top - r.height / 2) / 40));
+  document.querySelectorAll('#g1 .look').forEach(l => l.style.transform = `translate(${dx}px,${dy}px)`);
+});
+}
+</script>
+</body>
+</html>
