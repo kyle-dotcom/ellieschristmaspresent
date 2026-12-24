@@ -285,7 +285,7 @@ const WORDS = {
   secrets: {
     casper: ['ok, you caught me', 'i’m just your duo in a bedsheet. don’t tell anyone.'],
     bus:    ['beep beep', 'the sleigh’s in the shop, so santa’s taking the bus.'],
-    moon:   ['a message from the moon', 'you’re on the nice list. it wasn’t even close.'],
+    moon:   ['a message from the moon', 'he talks about you a lot, you know. i’m up all night, i hear everything.'],
   },
   game: { title: 'time to drop in', text: 'slide to steer casper and catch 10 presents. don’t worry, they were all free.', go: 'jump', skip: 'skip', bump: ['oof', 'rude', 'i’m fine'] },
   ending: ['#1 duo', 'there’s no one i’d rather drop into fn with.', 'zero money spent, but i mean every bit of it. merry christmas :)', 'from your duo (and casper)'],
@@ -635,7 +635,7 @@ $('bus').onclick = () => {
 $('moon').onclick = () => {
   if (over) return;
   if (!calm) $('moon').firstElementChild.animate([0, -14, 12, 0].map(a => ({ transform: `rotate(${a}deg)` })), 700);
-  secret('moon', 'feel', 4000);
+  secret('moon', 'feel', 6000);
 };
 
 /* ---------- mini game: glide down, catch presents, no way to lose ---------- */
