@@ -53,6 +53,9 @@ svg{display:block;overflow:visible}
 /* opening */
 #hello{left:16px;right:16px;top:11%;text-align:center;color:#fff;transition:opacity .5s,transform .5s}
 h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
+#name{pointer-events:auto;padding:0 14px;text-wrap:balance}
+#name.joke{display:block;margin:2px auto 0;font-size:.72em;line-height:1.1;color:var(--butter);animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.open #name{pointer-events:none}
 #hint{left:0;right:0;bottom:15%;text-align:center;color:var(--ink);font-weight:700;font-size:20px;transition:opacity .4s}
 .env{left:50%;bottom:33%;width:min(280px,38vh);aspect-ratio:300/200;margin-left:calc(min(280px,38vh)/-2)}
 .env svg{width:100%;height:100%}
@@ -260,7 +263,8 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
    Leave the mood names alone, they tell Casper what to act out.
 ------------------------------------------------------------------- */
 const WORDS = {
-  title: 'merry christmas, ellie',
+  title: ['merry christmas,', 'ellie'],
+  titleSecret: 'or should i say one nip ellie',
   hello: ['hi, it’s casper', 'you two said no spending, so i got made instead. tap a tree.'],
   notes: [
     { mood: 'funny',  title: 'you’re funny',            text: 'like actually laughing at my phone funny.' },
@@ -521,7 +525,7 @@ const finish = async () => {
   $('bus').style.opacity = 0;
   $('snow').style.opacity = .4;
   $('bus').disabled = $('moon').disabled = true;
-  $('found').textContent = found.size === 3 ? 'you found all 3 secrets' : `secrets found: ${found.size} of 3`;
+  $('found').textContent = found.size === 4 ? 'you found all 4 secrets' : `secrets found: ${found.size} of 4`;
   say.classList.remove('on');
   drop.hidden = true;
   g2.dataset.mood = 'win';
@@ -539,17 +543,27 @@ const finish = async () => {
   $('again').hidden = false;
 };
 
-$('to').textContent = WORDS.title;
+$('to').append(WORDS.title[0] + ' ', Object.assign(document.createElement('button'), {
+  id: 'name', textContent: WORDS.title[1],
+  onclick() {
+    if (stage.classList.contains('open') || this.classList.contains('joke')) return;
+    this.textContent = WORDS.titleSecret;
+    this.classList.add('joke');
+    startSound();
+    sfx.secret();
+    remember('name');
+  },
+}));
 $('env').onclick = open;
 drop.onclick = () => startGame();
 $('again').onclick = () => location.reload();
 
-/* ---------- three secrets ---------- */
+/* ---------- secrets (the fourth is ellie's name in the title) ---------- */
 const found = new Set((store(session, 'found') || '').split(',').filter(Boolean));
+const remember = name => { found.add(name); store(session, 'found', [...found].join()); };
 const home = () => seen.size === flowers.length ? -14 : 0;
 const secret = async (name, face, ms) => {
-  found.add(name);
-  store(session, 'found', [...found].join());
+  remember(name);
   sfx.secret();
   act(face, home());
   speak(...WORDS.secrets[name]);
