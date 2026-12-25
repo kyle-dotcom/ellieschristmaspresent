@@ -50,6 +50,15 @@ svg{display:block;overflow:visible}
 #mute svg{width:24px}
 #mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
 
+/* the note before anything else */
+#note{z-index:9;left:20px;right:20px;top:50%;margin:0 auto;max-width:340px;padding:24px 22px 20px;border-radius:26px;background:var(--paper);text-align:center;text-wrap:balance;transform:translateY(-50%);transition:opacity .35s,transform .35s}
+#note h2{margin:0 0 8px;font-size:29px;line-height:1.1;font-weight:800}
+#note p{margin:0 0 10px}
+#note button{min-height:48px;margin-top:4px;padding:11px 30px 7px;border-radius:24px;background:var(--coral);color:#2a0f08;font-weight:700}
+#note.bye{opacity:0;transform:translateY(-60%);pointer-events:none}
+.pre :is(#hello,#hint,.env){visibility:hidden;opacity:0}
+.env{transition:opacity .4s}
+
 /* opening */
 #hello{left:16px;right:16px;top:11%;text-align:center;color:#fff;transition:opacity .5s,transform .5s}
 h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
@@ -174,7 +183,7 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
 @keyframes pop{from{transform:scale(0) rotate(-8deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
-@media(max-height:700px){:root{--gw:min(190px,21vh)}#say{font-size:17px;padding:12px 14px 9px}#say b{font-size:23px;margin-bottom:2px}#end{font-size:17px}#end h2{font-size:44px;margin-bottom:4px}#end p{margin-bottom:4px}}
+@media(max-height:700px){#note{padding:18px 18px 16px;font-size:17px}:root{--gw:min(190px,21vh)}#say{font-size:17px;padding:12px 14px 9px}#say b{font-size:23px;margin-bottom:2px}#end{font-size:17px}#end h2{font-size:44px;margin-bottom:4px}#end p{margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.bus{left:22%}.petal{display:none}}
 </style>
 </head>
@@ -210,7 +219,8 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
 
   <div id="snow" aria-hidden="true"></div>
 
-  <div id="stage">
+  <div id="stage" class="pre">
+    <section id="note"><h2 id="noteT"></h2><div id="noteP"></div><button id="noteGo"></button></section>
     <header id="hello"><h1 id="to"></h1></header>
     <p id="hint" style="margin:0">tap to open</p>
 
@@ -264,6 +274,16 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800}
    Leave the mood names alone, they tell Casper what to act out.
 ------------------------------------------------------------------- */
 const WORDS = {
+  // the note she sees before anything else
+  note: {
+    title: 'hi ellie',
+    text: [
+      'this is your christmas present. it’s a little page i made just for you, with some of our jokes in it and a few things i wanted to say.',
+      'turn your sound on, open the present and casper will show you round. there’s a little game near the end, and 4 secrets hidden along the way.',
+      'kyle',
+    ],
+    button: 'start',
+  },
   title: ['merry christmas,', 'ellie'],
   titleSecret: 'or should i say one nip ellie',
   // casper says these one after another, then waits for a tree
@@ -597,6 +617,16 @@ $('to').append(WORDS.title[0] + ' ', Object.assign(document.createElement('butto
     remember('name');
   },
 }));
+$('noteT').textContent = WORDS.note.title;
+$('noteP').append(...WORDS.note.text.map(t => Object.assign(document.createElement('p'), { textContent: t })));
+$('noteGo').textContent = WORDS.note.button;
+$('noteGo').onclick = async () => {
+  startSound();
+  $('note').classList.add('bye');
+  stage.classList.remove('pre');
+  await wait(400);
+  $('note').hidden = true;
+};
 $('env').onclick = open;
 drop.onclick = () => startGame();
 $('again').onclick = () => location.reload();
